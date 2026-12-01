@@ -83,16 +83,7 @@ if not cache_file_path.exists():
 
 
 def write_to_cache(directory: str):
-    print(directory)
-
-    print(f"Working dir: {os.getcwd()}")
-    print(f"Is dir?      {os.path.isdir(directory)}")
-    print(f"Parent writable? {os.access(os.path.dirname(directory) or '.', os.W_OK)}")   
-
-
-
-
-    with open(cache_file_path, "w", encoding="utf-8") as file:
+    with open(str(cache_file_path) +"/cache.txt" , "w", encoding="utf-8") as file:
         file.write(directory +"\n")
 
 def clear_cache():
