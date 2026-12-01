@@ -5,11 +5,50 @@ from tkinter import filedialog
 import configparser
 from pathlib import Path
 import ctypes
+import os
+
+
+###RECOVERY
+
+
+cfg_defaults = """
+[TEXT]
+font_color = #628660
+bg_color = #1B1B1B
+top_bar_bg_color = #181717
+active_button_color = #313031
+active_bg_top_color = #333131
+
+[SETTINGS]
+current_resolution_x = 640
+current_resolution_y = 383
+always_on_top = False
+"""
+
+def create_config(config_dir,cfg_defaults):
+    config_dir.mkdir(parents=True, exist_ok=True)
+    path = config_dir / "cfg.ini"
+    path.write_text(cfg_defaults, encoding="utf-8")
+
+
+def create_cache(cache_dir):
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    (cache_dir / "cache.txt").touch() 
+
+
+
+### CFG
 
 
 config = configparser.ConfigParser()
 
+config_dir = "config"
+
 cfg_file_path = Path("config/cfg.ini")
+if not cfg_file_path.exists():
+    create_config(config_dir,cfg_defaults)
+
+
 cfg_files = config.read(cfg_file_path)
 
 
@@ -32,11 +71,28 @@ current_resolution_x_y = str(current_resolution_x_y)
 
 ### CACHE
 cache_file_limit = 10 
+cache_dir = Path("cache") 
 
-cache_file_path = Path("cache/cache.txt")
+cache_file_path = Path("cache")
+if not cache_file_path.exists():
+    create_cache(cache_dir)
+
+
+
+
+
 
 def write_to_cache(directory: str):
-    with open(cache_file_path, "a", encoding="utf-8") as file:
+    print(directory)
+
+    print(f"Working dir: {os.getcwd()}")
+    print(f"Is dir?      {os.path.isdir(directory)}")
+    print(f"Parent writable? {os.access(os.path.dirname(directory) or '.', os.W_OK)}")   
+
+
+
+
+    with open(cache_file_path, "w", encoding="utf-8") as file:
         file.write(directory +"\n")
 
 def clear_cache():
@@ -84,7 +140,7 @@ def drag_window(event):
     y = root.winfo_y() + event.y - root.y
     root.geometry(f"+{x}+{y}")
 
-def write_windown_size(event = None):
+def write_window_size(event = None):
     current_resolution_unformated = root.winfo_geometry()
     width, height = current_resolution_unformated.split("+")[0].split("x")
 
@@ -116,7 +172,7 @@ def resize_window(event):
         height = 100
 
     root.geometry(f"{width}x{height}")
-    write_windown_size()
+    write_window_size()
     
 
 
@@ -130,8 +186,8 @@ appid = 'Pynote.app'
 ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(appid)
 
 root = tk.Tk()
-root.title("pynotepad")
-root.iconbitmap('assets/icon.ico')
+root.title("Pynotepad")
+root.iconbitmap('assets/icon_new.ico')
 root.config(bg=bg_color)
 root.geometry(current_resolution_x_y)
 root.update_idletasks()
@@ -143,6 +199,8 @@ icon_image = tk.PhotoImage(file="./assets/icon.png")
 icon_close = tk.PhotoImage(file="./assets/close.png")
 icon_maximize = tk.PhotoImage(file="./assets/maximize.png")
 icon_minimize = tk.PhotoImage(file="./assets/minimize.png")
+
+
 
 top_bar = tk.Frame(root)
 top_bar.pack(side="top", fill="x")
@@ -188,7 +246,7 @@ def open_text_file():
             content_text.delete(1.0, tk.END)  # Clear  content
             content_text.insert(tk.END, content) # add content
             current_dir = file_path
-            #write_to_cache(current_dir)
+            write_to_cache(current_dir)
             status_label.config(text=f"File Opened: {file_path}")
 
 
@@ -335,7 +393,7 @@ top_bar.bind("<B1-Motion>", drag_window)
 
 resize_grip.bind("<Button-1>", start_resize)
 resize_grip.bind("<B1-Motion>", resize_window)
-resize_grip.bind("<ButtonRelease-1>", write_windown_size)
+resize_grip.bind("<ButtonRelease-1>", write_window_size)
 
 content_text.bind("<Control-z>", lambda event: (undo_content(), "break")[1])
 content_text.bind("<Control-x>", lambda event: (cut_content(), "break")[1])
