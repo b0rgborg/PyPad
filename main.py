@@ -4,6 +4,7 @@ import pyperclip
 from tkinter import filedialog
 import configparser
 from pathlib import Path
+import ctypes
 
 
 config = configparser.ConfigParser()
@@ -19,10 +20,14 @@ active_bg_top_color = config["TEXT"]["active_bg_top_color"]
 
 ###
 always_on_top_bool = config["SETTINGS"]["always_on_top"]
-
+current_resolution_x = config["SETTINGS"]["current_resolution_x"]
+current_resolution_y = config["SETTINGS"]["current_resolution_y"]
 
 
 ###
+current_resolution_x_y = (current_resolution_x + "x" + current_resolution_y)
+current_resolution_x_y = str(current_resolution_x_y)
+
 
 
 ### CACHE
@@ -79,6 +84,18 @@ def drag_window(event):
     y = root.winfo_y() + event.y - root.y
     root.geometry(f"+{x}+{y}")
 
+def write_windown_size(event = None):
+    current_resolution_unformated = root.winfo_geometry()
+    width, height = current_resolution_unformated.split("+")[0].split("x")
+
+    current_resolution_x = int(width)
+    current_resolution_y = int(height)
+
+    config["SETTINGS"]["current_resolution_x"] = str(current_resolution_x)
+    config["SETTINGS"]["current_resolution_y"] = str(current_resolution_y)
+
+    with open(cfg_file_path, 'w') as file:
+        config.write(file)
 
 
 def start_resize(event):
@@ -99,6 +116,9 @@ def resize_window(event):
         height = 100
 
     root.geometry(f"{width}x{height}")
+    write_windown_size()
+    
+
 
 def maximize_window():
     if root.state() == "zoomed":
@@ -106,12 +126,14 @@ def maximize_window():
     else:
         root.state("zoomed")
 
-
+appid = 'Pynote.app'
+ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(appid)
 
 root = tk.Tk()
 root.title("pynotepad")
+root.iconbitmap('assets/icon.ico')
 root.config(bg=bg_color)
-root.geometry("700x345")
+root.geometry(current_resolution_x_y)
 root.update_idletasks()
 root.geometry("+%d+%d"%(geometryX, geometryY))
 root.overrideredirect(True)
@@ -313,6 +335,7 @@ top_bar.bind("<B1-Motion>", drag_window)
 
 resize_grip.bind("<Button-1>", start_resize)
 resize_grip.bind("<B1-Motion>", resize_window)
+resize_grip.bind("<ButtonRelease-1>", write_windown_size)
 
 content_text.bind("<Control-z>", lambda event: (undo_content(), "break")[1])
 content_text.bind("<Control-x>", lambda event: (cut_content(), "break")[1])
