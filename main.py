@@ -112,7 +112,7 @@ def check_cache_recent_text():
 geometryX = 0
 geometryY = 0
 
-
+recent_dirs = []
 content = ""
 current_dir = ""
 
@@ -239,6 +239,23 @@ def open_text_file():
             current_dir = file_path
             write_to_cache(current_dir)
             status_label.config(text=f"File Opened: {file_path}")
+            status_label.after(3000, lambda: status_label.config(text=""))
+
+
+
+
+def open_recent_text_file():
+
+    global recent_dirs 
+
+    with open(str(cache_dir) + "/cache.txt") as file:
+        recent_dirs = [line.rstrip() for line in file]
+    print("func")
+    print(recent_dirs)
+
+def clear_recent_text_file():
+    global recent_dirs
+    recent_dirs = []
 
 
 def Save_text_file():
@@ -249,6 +266,7 @@ def Save_text_file():
                 content = content_text.get("1.0", "end-1c")
                 file.write(content)
                 status_label.config(text=f"File saved: {file_path}")
+
         except Exception as e:
             status_label.config(text=f"Error saving file: {str(e)}")
 
@@ -277,7 +295,39 @@ for i in file_functions_list:
     files_menu.add_command(label=i,command=file_functions_list[i]),file_menu_button.config(menu=files_menu),file_menu_button.pack(side="left")
 
 
+
 ######################################
+
+#RECENT DIRS
+
+def open_file_recent(directory):
+
+    with open(directory, 'r') as file:
+        content = file.read()
+        content_text.delete(1.0, tk.END)  # Clear  content
+        content_text.insert(tk.END, content) # add content
+        current_dir = directory
+        write_to_cache(current_dir)
+        status_label.config(text=f"File Opened: {directory}")
+        status_label.after(3000, lambda: status_label.config(text=""))
+
+recent_dirs_menu_button = tk.Menubutton(files_menu,text="Files",relief="raised",direction="below",bg= bg_color ,fg= font_color,activebackground= active_bg_top_color)
+
+recent_dirs_menu  = tk.Menu(recent_dirs_menu_button, tearoff=0,bg= bg_color ,fg= font_color,activebackground= active_bg_top_color )
+
+recent_dirs_working = {}
+
+
+
+for i in recent_dirs:
+    recent_dirs_working[str(i)] = open_file_recent(str(i))
+
+for i in recent_dirs_working:
+    recent_dirs_menu.add_command(label=i,command=recent_dirs_working[i]),recent_dirs_menu_button.pack(side="left")
+
+######################################
+
+files_menu.add_cascade(label="open recent text file",menu= recent_dirs_menu )
 
 
 # functions in list
@@ -377,7 +427,7 @@ for i in setting_functions_list:
 
 
 
-# util for the um winder
+# util for the  binds
 top_bar.bind("<Button-1>", start_drag)
 top_bar.bind("<B1-Motion>", drag_window)
 
@@ -392,8 +442,9 @@ content_text.bind("<Control-c>", lambda event: (copy_content(), "break")[1])
 content_text.bind("<Control-v>", lambda event: (paste_content(), "break")[1])
 content_text.bind("<Control-s>", lambda event: (save_content(), "break")[1])
 
+recent_dirs_menu.bind("<<MenuSelect>>",open_recent_text_file())
 
-#check_cache_recent_text()
+
 
 root.mainloop()
 

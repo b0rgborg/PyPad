@@ -21,6 +21,7 @@ sdist/
 var/
 wheels/
 share/python-wheels/
+cahce/*
 *.egg-info/
 .installed.cfg
 *.egg
